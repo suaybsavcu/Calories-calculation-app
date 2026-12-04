@@ -1,0 +1,36 @@
+# CaloSnap 🍽️
+
+Yemek fotoğrafından **kalori ve makro besin tahmini** yapan Android uygulaması. Fotoğraf, Firebase AI Logic üzerinden Gemini modeline gönderilir. Model yapılandırılmış JSON döndürür: yemek adı, kalori, protein / karbonhidrat / yağ, sağlık skoru ve tespit edilen malzemeler.
+
+## ✨ Özellikler
+- 📸 Fotoğraftan yemek analizi (Gemini, JSON şemasıyla yapılandırılmış çıktı)
+- ✍️ Manuel öğün ekleme
+- 📊 Günlük panel: toplam kalori, makro dağılımı, tarihe göre gezinme
+- 🎯 Kişisel kalori ve makro hedefleri
+- 🔐 Kullanıcı girişi ve Firestore'da öğün kaydı
+- 🛡️ Firebase App Check (istemcide API anahtarı tutulmaz)
+
+## 🛠 Teknolojiler
+| Katman | Araç |
+|---|---|
+| Dil / UI | Kotlin, Jetpack Compose, Material 3 |
+| Mimari | ViewModel + Repository |
+| AI | Firebase AI Logic (Gemini) |
+| Veri | Cloud Firestore, Room |
+| Diğer | Navigation Compose, Coil |
+
+## 📁 Yapı
+```
+app/src/main/java/com/example/
+├── ai/            # CalorieAiService: Gemini ile fotoğraf analizi
+├── data/          # modeller ve repository'ler (öğün, kullanıcı)
+├── ui/            # ekranlar, ViewModel'ler ve dialoglar
+└── util/          # App Check, Firestore hata yönetimi
+```
+
+## 🚀 Çalıştırma
+1. Firebase'de bir proje oluştur; **Authentication**, **Firestore**, **AI Logic** ve **App Check**'i aç.
+2. `google-services.json` dosyasını indirip `app/` klasörüne koy.
+3. Projeyi Android Studio'da aç ve çalıştır (minSdk 24).
+
+> Not: Kalori değerleri model tahminidir, tıbbi tavsiye değildir.
