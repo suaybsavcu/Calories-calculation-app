@@ -100,7 +100,7 @@ class CalorieAiService {
                 }
             }
 
-            FoodAnalysisResult(
+            val parsed = FoodAnalysisResult(
                 foodName = foodName,
                 mealType = mealType,
                 calories = calories,
@@ -111,6 +111,12 @@ class CalorieAiService {
                 analysisSummary = analysisSummary,
                 ingredients = ingredientsList
             )
+            // Schema guarantees types, not sane values: clamp ranges and normalize fields.
+            val result = FoodAnalysisValidator.sanitize(parsed)
+            if (!FoodAnalysisValidator.isCalorieMacroConsistent(result)) {
+                Log.w(TAG, "Calories (${result.calories} kcal) do not match macros for ${result.foodName}")
+            }
+            result
         } catch (e: TimeoutCancellationException) {
             Log.e(TAG, "Analysis timed out", e)
             throw IllegalStateException("Food analysis timed out after 60 seconds. Please try again.")

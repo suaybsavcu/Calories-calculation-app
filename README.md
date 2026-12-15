@@ -4,6 +4,7 @@ Yemek fotoğrafından **kalori ve makro besin tahmini** yapan Android uygulamas�
 
 ## ✨ Özellikler
 - 📸 Fotoğraftan yemek analizi (Gemini, JSON şemasıyla yapılandırılmış çıktı)
+- ✅ Model çıktısı doğrulama (`ai/FoodAnalysisValidator.kt`): negatif/aşırı değerler sınırlanır, bilinmeyen öğün tipi `LUNCH` olur, kalori makrolarla (4·P + 4·K + 9·Y) tutarsızsa loglanır
 - ✍️ Manuel öğün ekleme
 - 📊 Günlük panel: toplam kalori, makro dağılımı, tarihe göre gezinme
 - 🎯 Kişisel kalori ve makro hedefleri
@@ -32,5 +33,10 @@ app/src/main/java/com/example/
 1. Firebase'de bir proje oluştur; **Authentication**, **Firestore**, **AI Logic** ve **App Check**'i aç.
 2. `google-services.json` dosyasını indirip `app/` klasörüne koy.
 3. Projeyi Android Studio'da aç ve çalıştır (minSdk 24).
+
+## 🧪 Testler
+```bash
+gradle testDebugUnitTest   # JVM birim testleri (repoda gradlew yok; Android Studio da çalıştırabilir) (ör. FoodAnalysisValidatorTest)
+```
 
 > Not: Kalori değerleri model tahminidir, tıbbi tavsiye değildir.
