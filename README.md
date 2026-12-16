@@ -7,7 +7,7 @@ Yemek fotoğrafından **kalori ve makro besin tahmini** yapan Android uygulamas�
 - ✅ Model çıktısı doğrulama (`ai/FoodAnalysisValidator.kt`): negatif/aşırı değerler sınırlanır, bilinmeyen öğün tipi `LUNCH` olur, kalori makrolarla (4·P + 4·K + 9·Y) tutarsızsa loglanır
 - ✍️ Manuel öğün ekleme
 - 📊 Günlük panel: toplam kalori, makro dağılımı, tarihe göre gezinme
-- 🎯 Kişisel kalori ve makro hedefleri
+- 🎯 Kişisel kalori ve makro hedefleri; makro hedefleri (4·P + 4·K + 9·Y) kalori hedefinden %10'dan fazla saparsa hedef ekranında uyarı gösterilir (`util/NutritionGoals.kt`)
 - 🔐 Kullanıcı girişi ve Firestore'da öğün kaydı
 - 🛡️ Firebase App Check (istemcide API anahtarı tutulmaz)
 
@@ -26,7 +26,7 @@ app/src/main/java/com/example/
 ├── ai/            # CalorieAiService: Gemini ile fotoğraf analizi
 ├── data/          # modeller ve repository'ler (öğün, kullanıcı)
 ├── ui/            # ekranlar, ViewModel'ler ve dialoglar
-└── util/          # App Check, Firestore hata yönetimi
+└── util/          # App Check, Firestore hata yönetimi, hedef tutarlılık kontrolü
 ```
 
 ## 🚀 Çalıştırma
@@ -36,7 +36,7 @@ app/src/main/java/com/example/
 
 ## 🧪 Testler
 ```bash
-gradle testDebugUnitTest   # JVM birim testleri (repoda gradlew yok; Android Studio da çalıştırabilir) (ör. FoodAnalysisValidatorTest)
+gradle testDebugUnitTest   # JVM birim testleri (repoda gradlew yok; Android Studio da çalıştırabilir) (ör. FoodAnalysisValidatorTest, NutritionGoalsTest)
 ```
 
 > Not: Kalori değerleri model tahminidir, tıbbi tavsiye değildir.

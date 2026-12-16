@@ -35,6 +35,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.example.data.model.UserProfile
+import com.example.util.NutritionGoals
 
 @Composable
 fun GoalsDialog(
@@ -130,6 +131,29 @@ fun GoalsDialog(
                     shape = RoundedCornerShape(12.dp),
                     singleLine = true
                 )
+
+                val macroKcal = NutritionGoals.macroGoalCalories(
+                    proteinGoalText.toLongOrNull() ?: 0L,
+                    carbsGoalText.toLongOrNull() ?: 0L,
+                    fatGoalText.toLongOrNull() ?: 0L
+                )
+                val mismatchPercent = NutritionGoals.macroMismatchPercent(
+                    calorieGoalText.toLongOrNull() ?: 0L,
+                    proteinGoalText.toLongOrNull() ?: 0L,
+                    carbsGoalText.toLongOrNull() ?: 0L,
+                    fatGoalText.toLongOrNull() ?: 0L
+                )
+                if (mismatchPercent != null) {
+                    Spacer(modifier = Modifier.height(10.dp))
+                    val direction = if (mismatchPercent > 0) "above" else "below"
+                    Text(
+                        text = "Macro targets add up to $macroKcal kcal, " +
+                            "${kotlin.math.abs(mismatchPercent)}% $direction your calorie target.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.testTag("macro_mismatch_warning")
+                    )
+                }
 
                 Spacer(modifier = Modifier.height(18.dp))
 
