@@ -26,7 +26,7 @@ app/src/main/java/com/example/
 ├── ai/            # CalorieAiService: Gemini ile fotoğraf analizi
 ├── data/          # modeller ve repository'ler (öğün, kullanıcı)
 ├── ui/            # ekranlar, ViewModel'ler ve dialoglar
-└── util/          # App Check, Firestore hata yönetimi, hedef tutarlılık kontrolü
+└── util/          # App Check, Firestore hata yönetimi, hedef tutarlılık kontrolü, günlük özet (DailySummary)
 ```
 
 ## 🚀 Çalıştırma
@@ -36,7 +36,7 @@ app/src/main/java/com/example/
 
 ## 🧪 Testler
 ```bash
-gradle testDebugUnitTest   # JVM birim testleri (repoda gradlew yok; Android Studio da çalıştırabilir) (ör. FoodAnalysisValidatorTest, NutritionGoalsTest)
+gradle testDebugUnitTest   # JVM birim testleri (repoda gradlew yok; Android Studio da çalıştırabilir) (ör. FoodAnalysisValidatorTest, NutritionGoalsTest, DailySummaryTest)
 ```
 
 > Not: Kalori değerleri model tahminidir, tıbbi tavsiye değildir.

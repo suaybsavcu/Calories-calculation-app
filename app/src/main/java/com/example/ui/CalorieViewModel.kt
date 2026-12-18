@@ -12,6 +12,8 @@ import com.example.data.model.MealLog
 import com.example.data.model.UserProfile
 import com.example.data.repository.MealRepository
 import com.example.data.repository.UserRepository
+import com.example.util.DailyNutritionSummary
+import com.example.util.DailySummary
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -28,18 +30,6 @@ import java.util.Date
 import java.util.Locale
 
 private const val TAG = "CalorieViewModel"
-
-data class DailyNutritionSummary(
-    val totalCalories: Long = 0L,
-    val totalProtein: Double = 0.0,
-    val totalCarbs: Double = 0.0,
-    val totalFat: Double = 0.0,
-    val calorieGoal: Long = 2000L,
-    val proteinGoal: Long = 130L,
-    val carbsGoal: Long = 220L,
-    val fatGoal: Long = 65L,
-    val remainingCalories: Long = 2000L
-)
 
 class CalorieViewModel(
     private val userId: String,
@@ -102,27 +92,7 @@ class CalorieViewModel(
         dailyMeals,
         userProfile
     ) { meals, profile ->
-        val totalCalories = meals.sumOf { it.calories }
-        val totalProtein = meals.sumOf { it.proteinGrams }
-        val totalCarbs = meals.sumOf { it.carbsGrams }
-        val totalFat = meals.sumOf { it.fatGrams }
-        val calGoal = if (profile.dailyCalorieGoal > 0) profile.dailyCalorieGoal else 2000L
-        val protGoal = if (profile.dailyProteinGoal > 0) profile.dailyProteinGoal else 130L
-        val carbGoal = if (profile.dailyCarbsGoal > 0) profile.dailyCarbsGoal else 220L
-        val fGoal = if (profile.dailyFatGoal > 0) profile.dailyFatGoal else 65L
-        val remaining = (calGoal - totalCalories).coerceAtLeast(0L)
-
-        DailyNutritionSummary(
-            totalCalories = totalCalories,
-            totalProtein = totalProtein,
-            totalCarbs = totalCarbs,
-            totalFat = totalFat,
-            calorieGoal = calGoal,
-            proteinGoal = protGoal,
-            carbsGoal = carbGoal,
-            fatGoal = fGoal,
-            remainingCalories = remaining
-        )
+        DailySummary.summarizeDay(meals, profile)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000L),
