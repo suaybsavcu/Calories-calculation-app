@@ -37,6 +37,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import com.example.util.ManualMealInput
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -50,6 +51,7 @@ fun ManualAddDialog(
     var proteinText by remember { mutableStateOf("") }
     var carbsText by remember { mutableStateOf("") }
     var fatText by remember { mutableStateOf("") }
+    val parsed = ManualMealInput.parse(caloriesText, proteinText, carbsText, fatText)
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(
@@ -127,6 +129,8 @@ fun ManualAddDialog(
                     value = caloriesText,
                     onValueChange = { caloriesText = it.filter { ch -> ch.isDigit() } },
                     label = { Text("Calories (kcal)") },
+                    placeholder = { Text("Empty = from macros") },
+                    isError = ManualMealInput.parseCalories(caloriesText) == null,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth().testTag("manual_calories_input"),
                     shape = RoundedCornerShape(12.dp),
@@ -143,6 +147,7 @@ fun ManualAddDialog(
                         value = proteinText,
                         onValueChange = { proteinText = it },
                         label = { Text("Protein (g)") },
+                        isError = ManualMealInput.parseGrams(proteinText) == null,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(10.dp),
@@ -152,6 +157,7 @@ fun ManualAddDialog(
                         value = carbsText,
                         onValueChange = { carbsText = it },
                         label = { Text("Carbs (g)") },
+                        isError = ManualMealInput.parseGrams(carbsText) == null,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(10.dp),
@@ -161,6 +167,7 @@ fun ManualAddDialog(
                         value = fatText,
                         onValueChange = { fatText = it },
                         label = { Text("Fat (g)") },
+                        isError = ManualMealInput.parseGrams(fatText) == null,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(10.dp),
@@ -172,13 +179,18 @@ fun ManualAddDialog(
 
                 Button(
                     onClick = {
-                        val cals = caloriesText.toLongOrNull() ?: 0L
-                        val prot = proteinText.toDoubleOrNull() ?: 0.0
-                        val carb = carbsText.toDoubleOrNull() ?: 0.0
-                        val fat = fatText.toDoubleOrNull() ?: 0.0
-                        onSaveMeal(name.ifBlank { "Logged Food" }, mealType, cals, prot, carb, fat)
+                        val values = parsed ?: return@Button
+                        onSaveMeal(
+                            name.ifBlank { "Logged Food" },
+                            mealType,
+                            values.calories,
+                            values.proteinGrams,
+                            values.carbsGrams,
+                            values.fatGrams
+                        )
                         onDismiss()
                     },
+                    enabled = parsed != null,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(48.dp)

@@ -5,7 +5,7 @@ Yemek fotoğrafından **kalori ve makro besin tahmini** yapan Android uygulamas�
 ## ✨ Özellikler
 - 📸 Fotoğraftan yemek analizi (Gemini, JSON şemasıyla yapılandırılmış çıktı)
 - ✅ Model çıktısı doğrulama (`ai/FoodAnalysisValidator.kt`): negatif/aşırı değerler sınırlanır, bilinmeyen öğün tipi `LUNCH` olur, kalori makrolarla (4·P + 4·K + 9·Y) tutarsızsa loglanır
-- ✍️ Manuel öğün ekleme
+- ✍️ Manuel öğün ekleme; girişler doğrulanır (`util/ManualMealInput.kt`): virgüllü ondalık (12,5) kabul edilir, negatif/geçersiz/aşırı değerlerde alan hata gösterir ve kaydet butonu pasif olur, kalori boş bırakılırsa makrolardan hesaplanır
 - 📊 Günlük panel: toplam kalori, makro dağılımı, tarihe göre gezinme
 - 🎯 Kişisel kalori ve makro hedefleri; makro hedefleri (4·P + 4·K + 9·Y) kalori hedefinden %10'dan fazla saparsa hedef ekranında uyarı gösterilir (`util/NutritionGoals.kt`)
 - 🔐 Kullanıcı girişi ve Firestore'da öğün kaydı
@@ -26,7 +26,7 @@ app/src/main/java/com/example/
 ├── ai/            # CalorieAiService: Gemini ile fotoğraf analizi
 ├── data/          # modeller ve repository'ler (öğün, kullanıcı)
 ├── ui/            # ekranlar, ViewModel'ler ve dialoglar
-└── util/          # App Check, Firestore hata yönetimi, hedef tutarlılık kontrolü, günlük özet (DailySummary)
+└── util/          # App Check, Firestore hata yönetimi, hedef tutarlılık kontrolü, günlük özet (DailySummary), manuel giriş doğrulama
 ```
 
 ## 🚀 Çalıştırma
@@ -36,7 +36,7 @@ app/src/main/java/com/example/
 
 ## 🧪 Testler
 ```bash
-gradle testDebugUnitTest   # JVM birim testleri (repoda gradlew yok; Android Studio da çalıştırabilir) (ör. FoodAnalysisValidatorTest, NutritionGoalsTest, DailySummaryTest)
+gradle testDebugUnitTest   # JVM birim testleri (repoda gradlew yok; Android Studio da çalıştırabilir) (ör. FoodAnalysisValidatorTest, NutritionGoalsTest, DailySummaryTest, ManualMealInputTest)
 ```
 
 > Not: Kalori değerleri model tahminidir, tıbbi tavsiye değildir.
