@@ -13,7 +13,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
-import org.json.JSONObject
 
 private const val TAG = "CalorieAiService"
 
@@ -74,45 +73,9 @@ class CalorieAiService {
                 )
             }
 
-            val jsonString = response.text
-                ?: throw IllegalStateException("Gemini returned an empty response.")
-
-            Log.d(TAG, "Raw Gemini JSON: $jsonString")
-            val json = JSONObject(jsonString)
-
-            val foodName = json.optString("foodName", "Unknown Meal")
-            val mealType = json.optString("mealType", "LUNCH")
-            val calories = json.optLong("calories", 0L)
-            val proteinGrams = json.optDouble("proteinGrams", 0.0)
-            val carbsGrams = json.optDouble("carbsGrams", 0.0)
-            val fatGrams = json.optDouble("fatGrams", 0.0)
-            val healthScore = json.optLong("healthScore", 75L).coerceIn(1L, 100L)
-            val analysisSummary = json.optString("analysisSummary", "Nutritious meal analyzed by CaloSnap.")
-
-            val ingredientsArray = json.optJSONArray("ingredients")
-            val ingredientsList = mutableListOf<String>()
-            if (ingredientsArray != null) {
-                for (i in 0 until ingredientsArray.length()) {
-                    val item = ingredientsArray.optString(i)
-                    if (item.isNotBlank()) {
-                        ingredientsList.add(item)
-                    }
-                }
-            }
-
-            val parsed = FoodAnalysisResult(
-                foodName = foodName,
-                mealType = mealType,
-                calories = calories,
-                proteinGrams = proteinGrams,
-                carbsGrams = carbsGrams,
-                fatGrams = fatGrams,
-                healthScore = healthScore,
-                analysisSummary = analysisSummary,
-                ingredients = ingredientsList
-            )
-            // Schema guarantees types, not sane values: clamp ranges and normalize fields.
-            val result = FoodAnalysisValidator.sanitize(parsed)
+            val rawText = response.text
+            Log.d(TAG, "Raw Gemini JSON: $rawText")
+            val result = FoodAnalysisParser.parse(rawText)
             if (!FoodAnalysisValidator.isCalorieMacroConsistent(result)) {
                 Log.w(TAG, "Calories (${result.calories} kcal) do not match macros for ${result.foodName}")
             }

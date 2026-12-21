@@ -4,6 +4,7 @@ Yemek fotoğrafından **kalori ve makro besin tahmini** yapan Android uygulamas�
 
 ## ✨ Özellikler
 - 📸 Fotoğraftan yemek analizi (Gemini, JSON şemasıyla yapılandırılmış çıktı)
+- 🧩 Model cevabı ayrıştırma (`ai/FoodAnalysisParser.kt`): boş veya JSON olmayan cevapta anlaşılır hata verilir, Markdown kod bloğu (`` ```json ``) içindeki cevap da okunur, `null` alanlar `"null"` metni yerine varsayılan değeri alır, ondalıklı kalori yuvarlanır
 - ✅ Model çıktısı doğrulama (`ai/FoodAnalysisValidator.kt`): negatif/aşırı değerler sınırlanır, bilinmeyen öğün tipi `LUNCH` olur, kalori makrolarla (4·P + 4·K + 9·Y) tutarsızsa loglanır
 - ✍️ Manuel öğün ekleme; girişler doğrulanır (`util/ManualMealInput.kt`): virgüllü ondalık (12,5) kabul edilir, negatif/geçersiz/aşırı değerlerde alan hata gösterir ve kaydet butonu pasif olur, kalori boş bırakılırsa makrolardan hesaplanır
 - 📊 Günlük panel: toplam kalori, makro dağılımı, tarihe göre gezinme
@@ -23,7 +24,7 @@ Yemek fotoğrafından **kalori ve makro besin tahmini** yapan Android uygulamas�
 ## 📁 Yapı
 ```
 app/src/main/java/com/example/
-├── ai/            # CalorieAiService: Gemini ile fotoğraf analizi
+├── ai/            # CalorieAiService: Gemini ile fotoğraf analizi; FoodAnalysisParser / FoodAnalysisValidator: cevap ayrıştırma ve doğrulama
 ├── data/          # modeller ve repository'ler (öğün, kullanıcı)
 ├── ui/            # ekranlar, ViewModel'ler ve dialoglar
 └── util/          # App Check, Firestore hata yönetimi, hedef tutarlılık kontrolü, günlük özet (DailySummary), manuel giriş doğrulama
@@ -36,7 +37,7 @@ app/src/main/java/com/example/
 
 ## 🧪 Testler
 ```bash
-gradle testDebugUnitTest   # JVM birim testleri (repoda gradlew yok; Android Studio da çalıştırabilir) (ör. FoodAnalysisValidatorTest, NutritionGoalsTest, DailySummaryTest, ManualMealInputTest)
+gradle testDebugUnitTest   # JVM birim testleri (repoda gradlew yok; Android Studio da çalıştırabilir) (ör. FoodAnalysisParserTest [Robolectric], FoodAnalysisValidatorTest, NutritionGoalsTest, DailySummaryTest, ManualMealInputTest)
 ```
 
 > Not: Kalori değerleri model tahminidir, tıbbi tavsiye değildir.
