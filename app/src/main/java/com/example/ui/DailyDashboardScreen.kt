@@ -201,6 +201,7 @@ fun DailyDashboardScreen(
                     selectedDate = selectedDate,
                     onPreviousDay = { viewModel.stepDay(-1) },
                     onNextDay = { viewModel.stepDay(1) },
+                    canStepForward = viewModel.canStepForward(),
                     onResetToday = { viewModel.resetToToday() }
                 )
             }
@@ -426,6 +427,7 @@ private fun DateNavigatorCard(
     selectedDate: String,
     onPreviousDay: () -> Unit,
     onNextDay: () -> Unit,
+    canStepForward: Boolean,
     onResetToday: () -> Unit
 ) {
     Card(
@@ -464,7 +466,7 @@ private fun DateNavigatorCard(
                 )
             }
 
-            IconButton(onClick = onNextDay) {
+            IconButton(onClick = onNextDay, enabled = canStepForward) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                     contentDescription = "Next Day",

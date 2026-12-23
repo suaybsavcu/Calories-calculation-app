@@ -14,6 +14,7 @@ import com.example.data.repository.MealRepository
 import com.example.data.repository.UserRepository
 import com.example.util.DailyNutritionSummary
 import com.example.util.DailySummary
+import com.example.util.DayNavigator
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -25,7 +26,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
-import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
@@ -117,16 +117,13 @@ class CalorieViewModel(
     }
 
     fun stepDay(offset: Int) {
-        try {
-            val cal = Calendar.getInstance()
-            val parsed = dateFormat.parse(_selectedDate.value) ?: Date()
-            cal.time = parsed
-            cal.add(Calendar.DAY_OF_YEAR, offset)
-            _selectedDate.value = dateFormat.format(cal.time)
-        } catch (e: Exception) {
-            _selectedDate.value = getTodayDateString()
-        }
+        // DayNavigator clamps to today and falls back to today for an invalid date.
+        _selectedDate.value = DayNavigator.step(_selectedDate.value, offset, getTodayDateString())
     }
+
+    /** False when the selected date is already today, so the next-day arrow is disabled. */
+    fun canStepForward(): Boolean =
+        DayNavigator.canStepForward(_selectedDate.value, getTodayDateString())
 
     fun resetToToday() {
         _selectedDate.value = getTodayDateString()
