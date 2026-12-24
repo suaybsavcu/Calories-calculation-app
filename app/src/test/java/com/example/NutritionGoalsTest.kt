@@ -39,4 +39,41 @@ class NutritionGoalsTest {
     fun negativeTolerance_isRejected() {
         NutritionGoals.macroMismatchPercent(2000L, 130L, 220L, 65L, tolerance = -0.1)
     }
+
+    @Test
+    fun validGoals_parse() {
+        assertNull(NutritionGoals.validationError("2000", "130", "220", "65"))
+        assertEquals(
+            NutritionGoals.Goals(2000L, 130L, 220L, 65L),
+            NutritionGoals.parseGoals(" 2000 ", "130", "220", "65")
+        )
+    }
+
+    @Test
+    fun goalsAtRuleBoundaries_areAccepted() {
+        assertNull(NutritionGoals.validationError("500", "0", "0", "0"))
+        assertNull(NutritionGoals.validationError("10000", "1000", "2000", "1000"))
+    }
+
+    @Test
+    fun goalsOutsideFirestoreRuleRanges_areRejected() {
+        assertEquals(
+            "Calorie target must be between 500 and 10000.",
+            NutritionGoals.validationError("499", "130", "220", "65")
+        )
+        assertEquals(
+            "Carbs target must be between 0 and 2000.",
+            NutritionGoals.validationError("2000", "130", "2001", "65")
+        )
+        assertNull(NutritionGoals.parseGoals("2000", "1001", "220", "65"))
+    }
+
+    @Test
+    fun blankOrOverflowingGoals_areRejectedInsteadOfDefaulted() {
+        assertEquals(
+            "Calorie target must be between 500 and 10000.",
+            NutritionGoals.validationError("", "130", "220", "65")
+        )
+        assertNull(NutritionGoals.parseGoals("2000", "130", "220", "99999999999999999999"))
+    }
 }

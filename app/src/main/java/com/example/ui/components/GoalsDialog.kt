@@ -155,17 +155,32 @@ fun GoalsDialog(
                     )
                 }
 
+                val validationError = NutritionGoals.validationError(
+                    calorieGoalText, proteinGoalText, carbsGoalText, fatGoalText
+                )
+                if (validationError != null) {
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Text(
+                        text = validationError,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.testTag("goals_validation_error")
+                    )
+                }
+
                 Spacer(modifier = Modifier.height(18.dp))
 
                 Button(
                     onClick = {
-                        val cals = calorieGoalText.toLongOrNull() ?: 2000L
-                        val prot = proteinGoalText.toLongOrNull() ?: 130L
-                        val carb = carbsGoalText.toLongOrNull() ?: 220L
-                        val fat = fatGoalText.toLongOrNull() ?: 65L
-                        onSaveGoals(cals, prot, carb, fat)
-                        onDismiss()
+                        val goals = NutritionGoals.parseGoals(
+                            calorieGoalText, proteinGoalText, carbsGoalText, fatGoalText
+                        )
+                        if (goals != null) {
+                            onSaveGoals(goals.calories, goals.proteinGrams, goals.carbsGrams, goals.fatGrams)
+                            onDismiss()
+                        }
                     },
+                    enabled = validationError == null,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(48.dp)
