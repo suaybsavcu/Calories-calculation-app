@@ -15,6 +15,7 @@ import com.example.data.repository.UserRepository
 import com.example.util.DailyNutritionSummary
 import com.example.util.DailySummary
 import com.example.util.DayNavigator
+import com.example.util.NutritionGoals
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -100,7 +101,7 @@ class CalorieViewModel(
     )
 
     init {
-        // Initialize user profile in Firestore if not already present
+        // Create the profile on first sign-in; for an existing one only email / name are refreshed
         viewModelScope.launch {
             try {
                 userRepository.saveOrUpdateProfile()
@@ -244,10 +245,7 @@ class CalorieViewModel(
         viewModelScope.launch {
             try {
                 userRepository.saveOrUpdateProfile(
-                    dailyCalorieGoal = calorieGoal,
-                    dailyProteinGoal = proteinGoal,
-                    dailyCarbsGoal = carbsGoal,
-                    dailyFatGoal = fatGoal
+                    NutritionGoals.Goals(calorieGoal, proteinGoal, carbsGoal, fatGoal)
                 )
                 _statusMessage.value = "Daily nutrition targets updated!"
             } catch (e: Exception) {

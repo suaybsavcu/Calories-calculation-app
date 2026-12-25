@@ -3,7 +3,9 @@ package com.example.data.repository
 import android.content.Context
 import com.example.R
 import com.example.data.model.UserProfile
+import com.example.util.NutritionGoals
 import com.example.util.OperationType
+import com.example.util.ProfileFields
 import com.example.util.handleFirestoreError
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
@@ -52,12 +54,12 @@ class UserRepository(private val db: FirebaseFirestore) {
             .collect { emit(it) }
     }
 
-    suspend fun saveOrUpdateProfile(
-        dailyCalorieGoal: Long = 2000L,
-        dailyProteinGoal: Long = 130L,
-        dailyCarbsGoal: Long = 220L,
-        dailyFatGoal: Long = 65L
-    ) {
+    /**
+     * Creates the profile on first sign-in, otherwise refreshes email / display name.
+     * Goal fields are only written when [goals] is given, so calling this on app start
+     * no longer resets saved targets to the defaults (see [ProfileFields]).
+     */
+    suspend fun saveOrUpdateProfile(goals: NutritionGoals.Goals? = null) {
         val uid = requireUserId()
         val user = auth.currentUser
         val path = "users/$uid"
@@ -66,28 +68,14 @@ class UserRepository(private val db: FirebaseFirestore) {
         try {
             val snapshot = docRef.get().await()
             if (!snapshot.exists()) {
-                val newProfile = mapOf(
-                    "userId" to uid,
-                    "email" to user?.email,
-                    "displayName" to user?.displayName,
-                    "dailyCalorieGoal" to dailyCalorieGoal,
-                    "dailyProteinGoal" to dailyProteinGoal,
-                    "dailyCarbsGoal" to dailyCarbsGoal,
-                    "dailyFatGoal" to dailyFatGoal,
+                val newProfile = ProfileFields.forCreate(uid, user?.email, user?.displayName, goals) + mapOf(
                     "createdAt" to FieldValue.serverTimestamp(),
                     "updatedAt" to FieldValue.serverTimestamp()
-                ).filterValues { it != null }
+                )
                 docRef.set(newProfile).await()
             } else {
-                val updates = mapOf(
-                    "email" to user?.email,
-                    "displayName" to user?.displayName,
-                    "dailyCalorieGoal" to dailyCalorieGoal,
-                    "dailyProteinGoal" to dailyProteinGoal,
-                    "dailyCarbsGoal" to dailyCarbsGoal,
-                    "dailyFatGoal" to dailyFatGoal,
-                    "updatedAt" to FieldValue.serverTimestamp()
-                ).filterValues { it != null }
+                val updates = ProfileFields.forUpdate(user?.email, user?.displayName, goals) +
+                    ("updatedAt" to FieldValue.serverTimestamp())
                 docRef.update(updates).await()
             }
         } catch (e: CancellationException) {

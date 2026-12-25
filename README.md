@@ -8,7 +8,7 @@ Yemek fotoğrafından **kalori ve makro besin tahmini** yapan Android uygulamas�
 - ✅ Model çıktısı doğrulama (`ai/FoodAnalysisValidator.kt`): negatif/aşırı değerler sınırlanır, bilinmeyen öğün tipi `LUNCH` olur, kalori makrolarla (4·P + 4·K + 9·Y) tutarsızsa loglanır
 - ✍️ Manuel öğün ekleme; girişler doğrulanır (`util/ManualMealInput.kt`): virgüllü ondalık (12,5) kabul edilir, negatif/geçersiz/aşırı değerlerde alan hata gösterir ve kaydet butonu pasif olur, kalori boş bırakılırsa makrolardan hesaplanır
 - 📊 Günlük panel: toplam kalori, makro dağılımı, tarihe göre gezinme; gün değiştirme bugünden ileri gitmez ve "sonraki gün" butonu bugünde pasif olur (`util/DayNavigator.kt`)
-- 🎯 Kişisel kalori ve makro hedefleri; makro hedefleri (4·P + 4·K + 9·Y) kalori hedefinden %10'dan fazla saparsa hedef ekranında uyarı gösterilir (`util/NutritionGoals.kt`); hedefler `firestore.rules` ile aynı aralıklarda doğrulanır (kalori 500–10000, protein/yağ 0–1000 g, karbonhidrat 0–2000 g), geçersiz veya boş alan varsa kaydet butonu devre dışı kalır
+- 🎯 Kişisel kalori ve makro hedefleri; makro hedefleri (4·P + 4·K + 9·Y) kalori hedefinden %10'dan fazla saparsa hedef ekranında uyarı gösterilir (`util/NutritionGoals.kt`); hedefler `firestore.rules` ile aynı aralıklarda doğrulanır (kalori 500–10000, protein/yağ 0–1000 g, karbonhidrat 0–2000 g), geçersiz veya boş alan varsa kaydet butonu devre dışı kalır; uygulama açılışındaki profil senkronizasyonu yalnızca e-posta / ad alanlarını günceller, kayıtlı hedefleri varsayılanlara sıfırlamaz (`util/ProfileFields.kt`)
 - 🔐 Kullanıcı girişi ve Firestore'da öğün kaydı
 - 🛡️ Firebase App Check (istemcide API anahtarı tutulmaz)
 
@@ -27,7 +27,7 @@ app/src/main/java/com/example/
 ├── ai/            # CalorieAiService: Gemini ile fotoğraf analizi; FoodAnalysisParser / FoodAnalysisValidator: cevap ayrıştırma ve doğrulama
 ├── data/          # modeller ve repository'ler (öğün, kullanıcı)
 ├── ui/            # ekranlar, ViewModel'ler ve dialoglar
-└── util/          # App Check, Firestore hata yönetimi, hedef tutarlılık kontrolü, günlük özet (DailySummary), gün gezinme (DayNavigator), manuel giriş doğrulama
+└── util/          # App Check, Firestore hata yönetimi, hedef tutarlılık kontrolü, günlük özet (DailySummary), gün gezinme (DayNavigator), manuel giriş doğrulama, profil alanları (ProfileFields)
 ```
 
 ## 🚀 Çalıştırma
@@ -37,7 +37,7 @@ app/src/main/java/com/example/
 
 ## 🧪 Testler
 ```bash
-gradle testDebugUnitTest   # JVM birim testleri (repoda gradlew yok; Android Studio da çalıştırabilir) (ör. FoodAnalysisParserTest [Robolectric], FoodAnalysisValidatorTest, NutritionGoalsTest, DailySummaryTest, ManualMealInputTest, DayNavigatorTest)
+gradle testDebugUnitTest   # JVM birim testleri (repoda gradlew yok; Android Studio da çalıştırabilir) (ör. FoodAnalysisParserTest [Robolectric], FoodAnalysisValidatorTest, NutritionGoalsTest, DailySummaryTest, ManualMealInputTest, DayNavigatorTest, ProfileFieldsTest)
 ```
 
 > Not: Kalori değerleri model tahminidir, tıbbi tavsiye değildir.
