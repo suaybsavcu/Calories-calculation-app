@@ -41,6 +41,6 @@ gradle testDebugUnitTest   # JVM birim testleri (repoda gradlew yok; Android Stu
 gradle testDebugUnitTest -PskipEmulatorTests   # Firestore emülatörü gerektiren *RuleTest testlerini atla
 ```
 
-GitHub Actions (`.github/workflows/test.yml`) her push ve pull request'te JDK 17 ve Gradle 9.3.1 ile `gradle testDebugUnitTest -PskipEmulatorTests` çalıştırır; `google-services.json` ya da API anahtarı gerekmez.
+GitHub Actions (`.github/workflows/test.yml`) her push ve pull request'te JDK 17 ve Gradle 9.3.1 ile `gradle testDebugUnitTest -PskipEmulatorTests` çalıştırır. Gerçek `google-services.json` repoda olmadığı için CI, sahte değerli (gerçek proje ya da anahtar içermeyen) bir yer tutucu dosya yazar; `R.string.default_web_client_id` bu dosyadan üretilir. API anahtarı gerekmez.
 
 > Not: Kalori değerleri model tahminidir, tıbbi tavsiye değildir.

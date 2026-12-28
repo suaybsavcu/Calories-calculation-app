@@ -18,7 +18,25 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "9.3.1"
-      # No google-services.json or API keys are needed: the google-services plugin only warns
-      # when the file is missing and the secrets plugin falls back to .env.example.
+      # The real google-services.json is not in the repo. AuthViewModel needs the generated
+      # R.string.default_web_client_id, so CI writes a placeholder config with fake values
+      # (no real project, no keys). The secrets plugin falls back to .env.example.
+      - name: Write placeholder google-services.json
+        run: |
+          cat > app/google-services.json <<'JSON'
+          {
+            "project_info": {"project_number": "000000000000", "project_id": "ci-placeholder"},
+            "client": [{
+              "client_info": {
+                "mobilesdk_app_id": "1:000000000000:android:0000000000000000",
+                "android_client_info": {"package_name": "com.aistudio.calosnap.nxptv"}
+              },
+              "oauth_client": [{"client_id": "ci-placeholder.apps.googleusercontent.com", "client_type": 3}],
+              "api_key": [{"current_key": "ci-placeholder"}],
+              "services": {"appinvite_service": {"other_platform_oauth_client": []}}
+            }],
+            "configuration_version": "1"
+          }
+          JSON
       # Firestore emulator tests (*RuleTest) are skipped because CI does not start the emulator.
       - run: gradle testDebugUnitTest -PskipEmulatorTests --no-configuration-cache
