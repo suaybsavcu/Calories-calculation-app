@@ -144,6 +144,10 @@ dependencies {
 }
 
 tasks.withType<Test> {
+  // `-PskipEmulatorTests` (used in CI) skips tests that need a running Firestore emulator.
+  if (providers.gradleProperty("skipEmulatorTests").isPresent) {
+    filter { excludeTestsMatching("*RuleTest") }
+  }
   failFast = true
   timeout.set(Duration.ofMinutes(2))
   testLogging {

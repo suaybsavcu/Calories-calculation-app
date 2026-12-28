@@ -1,0 +1,24 @@
+name: test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      # The repo has no gradlew; use the Gradle version pinned in gradle/wrapper/gradle-wrapper.properties.
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.3.1"
+      # No google-services.json or API keys are needed: the google-services plugin only warns
+      # when the file is missing and the secrets plugin falls back to .env.example.
+      # Firestore emulator tests (*RuleTest) are skipped because CI does not start the emulator.
+      - run: gradle testDebugUnitTest -PskipEmulatorTests --no-configuration-cache
