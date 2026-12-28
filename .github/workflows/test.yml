@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"  # Robolectric needs JDK 21 for Android SDK 36
       # The repo has no gradlew; use the Gradle version pinned in gradle/wrapper/gradle-wrapper.properties.
       - uses: gradle/actions/setup-gradle@v4
         with:
